@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
+using Unity.Services.CloudSave.Models.Data.Player;
 
 public enum Gamemode
 {
@@ -57,9 +58,15 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI coinsText;
     private bool coinsAdded;
 
+    [SerializeField] private int difficultyLevel;
+    private bool difficultyIncreased;
+    [SerializeField] public GameObject nextDifficulty;
+    public GameObject continueSlider;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        difficultyLevel = 0;
         defaultTime = 30f;
 
         survivalTimerText.text = "";
@@ -108,6 +115,7 @@ public class GameManager : MonoBehaviour
         playerRb = player.GetComponent<Rigidbody>();
         playerRb.useGravity = false;
 
+        difficultyIncreased = false;
         gameFinished = false;
         returnTimer = 0;
 
@@ -157,7 +165,7 @@ public class GameManager : MonoBehaviour
                         survivalTime = Mathf.Max(0, survivalTime);  // Clamps survival time to 0
                         survivalTimerText.text = $"SURVIVE: {survivalTime.ToString("0.00")}";
                     }
-                        break;
+                    break;
 
                 // Use for when Endless gamemode is selected
                 case Gamemode.Endless:
@@ -171,10 +179,11 @@ public class GameManager : MonoBehaviour
                         survivalTime += Time.deltaTime;
                         survivalTimerText.text = $"CURRENT TIME: {survivalTime.ToString("0.00")}";
                     }
-                        break;
+                    break;
             }
         }
 
+        // Controls return to main menu once gameFinished == true
         if (gameFinished)
         {
             returnTimer += Time.deltaTime;
@@ -279,6 +288,9 @@ public class GameManager : MonoBehaviour
         playerRb.useGravity = false;
         playerState.Respawn();
         SaveCoins();
+
+        // Continue and raise difficulty
+
     }
     public void Lost()
     {
@@ -346,5 +358,25 @@ public class GameManager : MonoBehaviour
 
         // No longer need to change camera mode
         PlayerPrefsManager.changeCamMode = false;
+    }
+
+    public void IncreaseDifficulty()
+    {
+        // If the difficulty hasn't been increased yet
+        if (!difficultyIncreased)
+        {
+            // Increment the difficulty level
+            difficultyLevel++;
+            difficultyIncreased = true;
+
+            switch (selectedGamemode)
+            {
+                // If the current gamemode is survival
+                case Gamemode.Survival:
+                    // Reset the timer and increase the time you need to survive
+                    survivalTime = defaultTime + 20.0f;
+                    break;
+            }
+        }
     }
 }
