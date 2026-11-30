@@ -22,10 +22,10 @@ public class ShopManager : MonoBehaviour
         shopItems[1, 4] = 4;
 
         // Price
-        shopItems[2, 1] = 10;
-        shopItems[2, 2] = 20;
-        shopItems[2, 3] = 30;
-        shopItems[2, 4] = 40;
+        shopItems[2, 1] = 150;
+        shopItems[2, 2] = 200;
+        shopItems[2, 3] = 300;
+        shopItems[2, 4] = 400;
 
         // Quantity
         shopItems[3, 1] = PlayerPrefs.GetInt("MagnetsOwned", 0);        // Magnet

@@ -11,6 +11,8 @@ public class MenuManager : MonoBehaviour
     public GameObject powerUpSelectionScreen;
     public GameObject gamemodesScreen;
 
+    public GameObject confirmDelete;
+
     // Button references
     public GameObject shopButton;
     public GameObject playButton;
@@ -34,6 +36,8 @@ public class MenuManager : MonoBehaviour
         settingsScreen.SetActive(false);
         powerUpSelectionScreen.SetActive(false);
         gamemodesScreen.SetActive(false);
+
+        confirmDelete.SetActive(false);
 
         RefreshPowerUpState();
     }
@@ -146,6 +150,12 @@ public class MenuManager : MonoBehaviour
         settingsScreen.SetActive(true); 
     }
 
+    public void OpenConfirmDelete()
+    {   
+        // Shows the confirm delete popup
+        confirmDelete.SetActive(true);
+    }
+
     public void OpenShop()
     {
         // Show the shop screen
@@ -159,6 +169,7 @@ public class MenuManager : MonoBehaviour
         shopScreen.SetActive(false);
         powerUpSelectionScreen.SetActive(false);
         gamemodesScreen.SetActive(false);
+        confirmDelete.SetActive(false);
 
         // Show all main menu buttons
         shopButton.SetActive(true);

@@ -26,6 +26,10 @@ public class GameManager : MonoBehaviour
     public GameObject pauseIcon;
     public GameObject playIcon;
 
+    [Header("Camera Settings")]
+    [SerializeField] private GameObject mainCam;
+    [SerializeField] private GameObject normalCam;
+
     [Header("Start variables")]
     public TextMeshProUGUI countdownText;
     public bool gameStarted;
@@ -44,7 +48,7 @@ public class GameManager : MonoBehaviour
     public GameObject LoseScreen;
     private bool hasLost;
 
-    private bool gameFinished;
+    public bool gameFinished;
     private float returnTimer;
 
     public GameObject settingsScreen;
@@ -70,6 +74,17 @@ public class GameManager : MonoBehaviour
                 break;
         }
 
+        if (mainCam == null)
+        {
+            mainCam = GameObject.Find("Main Camera");
+        }
+        if (normalCam == null)
+        {
+            normalCam = GameObject.Find("Normal Camera");
+        }
+
+        SetCameraMode();
+
         gameStarted = false;
         WinScreen.SetActive(false);
         LoseScreen.SetActive(false);
@@ -85,6 +100,7 @@ public class GameManager : MonoBehaviour
         currentScene = SceneManager.GetActiveScene();
 
         pauseMenu.SetActive(false);
+        settingsScreen.SetActive(false);
         playIcon.SetActive(false);
         pauseIcon.SetActive(true);
         countdownText.text = "";
@@ -104,6 +120,11 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (PlayerPrefsManager.changeCamMode)
+        {
+            SetCameraMode();
+        }
+
         if (gameStarted && !gameFinished)
         {
             currentCoins = playerState.GetCoins();
@@ -304,5 +325,26 @@ public class GameManager : MonoBehaviour
     public float GetCurrentTime()
     {
         return survivalTime;
+    }
+
+    // Updates the current camera mode
+    public void SetCameraMode()
+    {
+        // If camera follow is enabled
+        if (PlayerPrefs.GetInt("CamFollowEnabled", 0) == 1)
+        {
+            // Set mainCam as the active camera
+            mainCam.gameObject.SetActive(true);
+            normalCam.gameObject.SetActive(false);
+        }
+        else
+        {
+            // Otherwise set normalCam as the active camera
+            mainCam.gameObject.SetActive(false);
+            normalCam.gameObject.SetActive(true);
+        }
+
+        // No longer need to change camera mode
+        PlayerPrefsManager.changeCamMode = false;
     }
 }

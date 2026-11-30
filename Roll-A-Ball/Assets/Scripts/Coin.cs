@@ -8,6 +8,7 @@ public class Coin : MonoBehaviour
 {
     // Reference the player
     [SerializeField] private GameObject player;
+    [SerializeField] GameManager gameManager;
     public float magneticFieldRadius;
     public float attractionSpeed;
 
@@ -30,6 +31,11 @@ public class Coin : MonoBehaviour
         if (player == null)
         {
             player = GameObject.FindWithTag("Player");
+        }
+
+        if (gameManager == null)
+        {
+            gameManager = GameObject.Find("Managers").GetComponent<GameManager>();
         }
 
         int coinRarity = RandomRarity();
@@ -68,14 +74,18 @@ public class Coin : MonoBehaviour
         // If the player exists in the scene
         if (player != null)
         {
-            // If the player has a magnet equipped
-            if (PlayerPrefs.GetInt("MagnetEquipped", 0) == 1)
+            // If the game has started
+            if (gameManager != null && gameManager.gameStarted == true && gameManager.gameFinished == false)
             {
-                // If the player is within range
-                if (Vector3.Distance(transform.position, player.transform.position) <= magneticFieldRadius)
+                // If the player has a magnet equipped
+                if (PlayerPrefs.GetInt("MagnetEquipped", 0) == 1)
                 {
-                    // Move the coin towards the player
-                    transform.position = Vector3.Lerp(transform.position, player.transform.position, attractionSpeed * Time.deltaTime);
+                    // If the player is within range
+                    if (Vector3.Distance(transform.position, player.transform.position) <= magneticFieldRadius)
+                    {
+                        // Move the coin towards the player
+                        transform.position = Vector3.Lerp(transform.position, player.transform.position, attractionSpeed * Time.deltaTime);
+                    }
                 }
             }
         }

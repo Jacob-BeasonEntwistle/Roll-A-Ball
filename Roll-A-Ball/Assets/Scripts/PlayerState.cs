@@ -40,14 +40,25 @@ public class PlayerState : MonoBehaviour
             CreateHeart();
         }
 
+        // If the player has extra lives and one is equipped
         if (PlayerPrefs.GetInt(PlayerPrefsManager.ExtraLives, 0) > 0 &&
             PlayerPrefs.GetInt(PlayerPrefsManager.ExtraLifeEquippedKey, 0) == 1)
         {
+            // Activate the extra life
             ActivateExtraLife();
         }
         else
         {
+            // Otherwise the player has not equipped a life
             PlayerPrefsManager.SetExtraLifeEquipped(false);
+        }
+
+        // If the player equipped a magnet before the level started
+        if (PlayerPrefs.GetInt("MagnetEquipped", 0) == 1)
+        {
+            // Use up one magnet item
+            PlayerPrefsManager.ConsumeMagnet();
+            Debug.Log($"Magnet item consumed, {PlayerPrefs.GetInt("MagnetsOwned", 0)} left");
         }
 
         isInvincible = false;
@@ -189,6 +200,9 @@ public class PlayerState : MonoBehaviour
             AddCoins(20);
             return;
         }
+
+        PlayerPrefsManager.ConsumeExtraLife();
+        Debug.Log($"Extra life item consumed, {PlayerPrefs.GetInt("ExtraLivesOwned", 0)} left");
 
         // Player has extra life
         hasExtraLife = true;

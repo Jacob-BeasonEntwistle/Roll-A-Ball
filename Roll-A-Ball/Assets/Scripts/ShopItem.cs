@@ -16,11 +16,6 @@ public class ShopItem : MonoBehaviour
 
     public ItemType currentItemType;
 
-    private void Start()
-    {
-
-    }
-
     // Update is called once per frame
     void Update()
     {
