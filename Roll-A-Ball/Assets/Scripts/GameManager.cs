@@ -2,9 +2,10 @@ using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
-using Unity.Services.CloudSave.Models.Data.Player;
 using UnityEngine.UI;
-using Unity.Services.Analytics;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEngine.UIElements;
 
 public enum Gamemode
 {
@@ -66,6 +67,11 @@ public class GameManager : MonoBehaviour
     public GameObject continueSlider;
     float continueTimer;
 
+    [SerializeField] private GameObject laserGatePrefab;
+    public GameObject[] laserSpawnPoints;
+    public GameObject[] allLasers;
+    public List<GameObject> spawnedLasers;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -116,6 +122,9 @@ public class GameManager : MonoBehaviour
 
         playerRb = player.GetComponent<Rigidbody>();
         playerRb.useGravity = false;
+
+        allLasers = GameObject.FindGameObjectsWithTag("Laser");
+        spawnedLasers = new();
 
         difficultyIncreased = false;
         continueTimer = 0f;
@@ -170,7 +179,7 @@ public class GameManager : MonoBehaviour
 
                                 if (continueTimer < 5f)
                                 {
-                                    continueSlider.GetComponent<Slider>().value = continueTimer / 5f;
+                                    continueSlider.GetComponent<UnityEngine.UI.Slider>().value = continueTimer / 5f;
                                 }
                                 else
                                 {
@@ -394,7 +403,7 @@ public class GameManager : MonoBehaviour
 
         // Reset slider values
         continueTimer = 0;
-        continueSlider.GetComponent<Slider>().value = 0;
+        continueSlider.GetComponent<UnityEngine.UI.Slider>().value = 0;
         
         // Reset hasWon and gameStarted
         hasWon = false;
@@ -402,11 +411,49 @@ public class GameManager : MonoBehaviour
 
         HideScreens();
 
-        difficultyIncreased = false;
+        // Clear the previously spawned lasers
+        for (int i = 0; i < spawnedLasers.Count(); i++)
+        {
+            Destroy(spawnedLasers[i]);
+        }
+        // Clear the list of spawned lasers (separate from the default lasers)
+        spawnedLasers.Clear();
 
+        // Create a new laser
+        SpawnNewLaser();
+
+        // Update the list of lasers
+        allLasers = GameObject.FindGameObjectsWithTag("Laser");
+
+        // For each laser, set the speed based on the difficulty
+        for (int i = 0; i < allLasers.Count(); i++)
+        {
+            allLasers[i].GetComponent<LaserGate>().SetSpeed(difficultyLevel);
+        }
+
+        difficultyIncreased = false;
         StartCoroutine(Countdown());
     }
 
+    // Spawns a new laser at a random point and sets it's speed
+    public void SpawnNewLaser()
+    {
+        int spawnPoint = 0;
+
+        if (spawnPoint == 0)
+        {
+            spawnPoint = Random.Range(0, laserSpawnPoints.Count());
+
+            GameObject laser = Instantiate(laserGatePrefab, laserSpawnPoints[spawnPoint].transform);
+            laser.GetComponent<LaserGate>().SetSpeed(difficultyLevel);
+
+            spawnedLasers.Add(laser);
+        }
+
+        spawnPoint = 0;
+    }
+
+    // Hide all screen
     private void HideScreens()
     {
         WinScreen.SetActive(false);
