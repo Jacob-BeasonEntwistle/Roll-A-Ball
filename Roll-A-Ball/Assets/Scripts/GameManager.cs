@@ -3,6 +3,8 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
 using Unity.Services.CloudSave.Models.Data.Player;
+using UnityEngine.UI;
+using Unity.Services.Analytics;
 
 public enum Gamemode
 {
@@ -62,22 +64,24 @@ public class GameManager : MonoBehaviour
     private bool difficultyIncreased;
     [SerializeField] public GameObject nextDifficulty;
     public GameObject continueSlider;
+    float continueTimer;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         difficultyLevel = 0;
-        defaultTime = 30f;
-
-        survivalTimerText.text = "";
+        //defaultTime = 30f;
+        defaultTime = 10f;
 
         switch (selectedGamemode)
         {
             case Gamemode.Survival:
                 survivalTime = defaultTime;
+                survivalTimerText.text = $"SURVIVE {survivalTime}s!";
                 break;
             case Gamemode.Endless:
                 survivalTime = 0f;
+                survivalTimerText.text = $"CURRENT TIME: {survivalTime}";
                 break;
         }
 
@@ -93,8 +97,8 @@ public class GameManager : MonoBehaviour
         SetCameraMode();
 
         gameStarted = false;
-        WinScreen.SetActive(false);
-        LoseScreen.SetActive(false);
+
+        HideScreens();
 
         playerState = player.GetComponent<PlayerState>();
 
@@ -106,8 +110,6 @@ public class GameManager : MonoBehaviour
 
         currentScene = SceneManager.GetActiveScene();
 
-        pauseMenu.SetActive(false);
-        settingsScreen.SetActive(false);
         playIcon.SetActive(false);
         pauseIcon.SetActive(true);
         countdownText.text = "";
@@ -116,8 +118,10 @@ public class GameManager : MonoBehaviour
         playerRb.useGravity = false;
 
         difficultyIncreased = false;
+        continueTimer = 0f;
+
         gameFinished = false;
-        returnTimer = 0;
+        returnTimer = 0f;
 
         gyro = ground.GetComponent<GyroscopeInput>();
         Debug.Log($"Gyro component found: {gyro}");
@@ -158,6 +162,23 @@ public class GameManager : MonoBehaviour
                         {
                             Won();
                         }
+                        else
+                        {
+                            if (!difficultyIncreased)
+                            {
+                                continueTimer += Time.deltaTime;
+
+                                if (continueTimer < 5f)
+                                {
+                                    continueSlider.GetComponent<Slider>().value = continueTimer / 5f;
+                                }
+                                else
+                                {
+                                    continueTimer = 0f;
+                                    gameFinished = true;
+                                }
+                            }
+                        }
                     }
                     else
                     {
@@ -186,12 +207,20 @@ public class GameManager : MonoBehaviour
         // Controls return to main menu once gameFinished == true
         if (gameFinished)
         {
-            returnTimer += Time.deltaTime;
-
-            if (returnTimer >= 5f)
+            if (hasLost)
             {
+                returnTimer += Time.deltaTime;
+                if (returnTimer >= 5f)
+                {
+                    SaveCoins();
+                    SceneManager.LoadScene("MainMenu");
+                }
+            }
+            else
+            {
+                nextDifficulty.SetActive(false);
+                SaveCoins();
                 SceneManager.LoadScene("MainMenu");
-                returnTimer = 0f;
             }
         }
     }
@@ -278,19 +307,14 @@ public class GameManager : MonoBehaviour
 
     public void Won()
     {
-        // Prevents calling the function twice
-        if (gameFinished) return;
-
-        gameFinished = true;
         hasWon = true;
 
         WinScreen.SetActive(true);
         playerRb.useGravity = false;
         playerState.Respawn();
-        SaveCoins();
 
         // Continue and raise difficulty
-
+        nextDifficulty.SetActive(true);
     }
     public void Lost()
     {
@@ -301,7 +325,6 @@ public class GameManager : MonoBehaviour
         hasLost = true;
 
         LoseScreen.SetActive(true);
-        SaveCoins();
     }
 
     private void SaveCoins()
@@ -362,21 +385,36 @@ public class GameManager : MonoBehaviour
 
     public void IncreaseDifficulty()
     {
-        // If the difficulty hasn't been increased yet
-        if (!difficultyIncreased)
-        {
-            // Increment the difficulty level
-            difficultyLevel++;
-            difficultyIncreased = true;
+        // Increment the difficulty level
+        difficultyLevel++;
+        difficultyIncreased = true;
 
-            switch (selectedGamemode)
-            {
-                // If the current gamemode is survival
-                case Gamemode.Survival:
-                    // Reset the timer and increase the time you need to survive
-                    survivalTime = defaultTime + 20.0f;
-                    break;
-            }
-        }
+        survivalTime = defaultTime + (difficultyLevel * (defaultTime / 2));
+        survivalTimerText.text = $"Level {difficultyLevel + 1} - SURVIVE {survivalTime}s";
+
+        // Reset slider values
+        continueTimer = 0;
+        continueSlider.GetComponent<Slider>().value = 0;
+        
+        // Reset hasWon and gameStarted
+        hasWon = false;
+        gameStarted = false;
+
+        HideScreens();
+
+        difficultyIncreased = false;
+
+        StartCoroutine(Countdown());
+    }
+
+    private void HideScreens()
+    {
+        WinScreen.SetActive(false);
+        LoseScreen.SetActive(false);
+
+        pauseMenu.SetActive(false);
+        settingsScreen.SetActive(false);
+
+        nextDifficulty.SetActive(false);
     }
 }

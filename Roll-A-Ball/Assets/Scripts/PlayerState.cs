@@ -134,7 +134,6 @@ public class PlayerState : MonoBehaviour
             // If the player collides with a laser, deal damage
             if (other.gameObject.CompareTag("Laser"))
             {
-                Handheld.Vibrate();
                 TakeDamage();
                 Debug.Log($"Hearts left: {currentHearts}");
             }
