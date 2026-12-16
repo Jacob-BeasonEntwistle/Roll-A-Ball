@@ -68,6 +68,12 @@ public class ShopManager : MonoBehaviour
 
             // Update the quantity text with the amount
             ItemRef.GetComponent<ShopItem>().quantityText.text = shopItems[3, itemID].ToString();
+
+            AnalyticsManager.instance.EvtItemPurchased(
+                ItemRef.GetComponent<ShopItem>().currentItemType.ToString(), 
+                shopItems[2, ItemRef.GetComponent<ShopItem>().itemID], 
+                shopItems[3, itemID]
+            );
         }
     }
 }

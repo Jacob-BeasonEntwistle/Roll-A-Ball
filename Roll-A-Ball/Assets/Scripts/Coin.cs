@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using Unity.Services.Analytics;
 using Unity.VisualScripting.FullSerializer;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -26,6 +27,8 @@ public class Coin : MonoBehaviour
     // Value of the coin
     private int value;
 
+    private string rarity;
+
     private void Start()
     {
         if (player == null)
@@ -44,22 +47,27 @@ public class Coin : MonoBehaviour
         {
             case 0:
                 currentRarity = common;
+                rarity = "common";
                 value = 1;
                 break;
             case 1:
                 currentRarity = uncommon;
+                rarity = "uncommon";
                 value = 10;
                 break;
             case 2:
                 currentRarity = rare;
+                rarity = "rare";
                 value = 20;
                 break;
             case 3:
                 currentRarity = epic;
+                rarity = "epic";
                 value = 50;
                 break;
             case 4:
                 currentRarity = legendary;
+                rarity = "legendary";
                 value = 100;
                 break;
         }
@@ -136,6 +144,8 @@ public class Coin : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
+            AnalyticsManager.instance.EvtCoinCollected(rarity);
+
             other.GetComponent<PlayerState>().AddCoins(value);
             Destroy(this.gameObject);
         }

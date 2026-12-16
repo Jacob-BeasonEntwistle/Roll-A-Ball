@@ -1,7 +1,8 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using TMPro;
 
 public class MenuManager : MonoBehaviour
 {
@@ -158,6 +159,7 @@ public class MenuManager : MonoBehaviour
 
     public void OpenShop()
     {
+        AnalyticsManager.instance.EvtShopOpened(PlayerPrefs.GetInt("Coins"));
         // Show the shop screen
         shopScreen.SetActive(true);
     }
