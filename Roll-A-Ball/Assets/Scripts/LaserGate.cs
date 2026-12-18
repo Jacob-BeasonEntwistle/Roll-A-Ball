@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class LaserGate : MonoBehaviour
@@ -10,6 +11,7 @@ public class LaserGate : MonoBehaviour
     public bool isGrounded;
     private bool wasGrounded;
 
+    public bool shouldReturn = false;
     public float moveSpeed = 0.5f;
 
     Vector3 moveDirection;
@@ -19,6 +21,11 @@ public class LaserGate : MonoBehaviour
     private void Start()
     {
         groundDistance = 0.4f;
+
+        if (ground == null)
+        {
+            ground = GameObject.Find("GroundMesh").transform;
+        }
 
         // Store the launcher's direction relative to the ground (local-space instead of world-space)
         moveDirection = ground.InverseTransformDirection(this.transform.forward);
@@ -33,9 +40,14 @@ public class LaserGate : MonoBehaviour
 
         isGrounded = Physics.CheckSphere(groundCheck.position, groundDistance, groundMask);
 
-        if (wasGrounded && !isGrounded)
+        if (shouldReturn && (wasGrounded && !isGrounded))
         {
             moveDirection *= -1f;
+        }
+        else if (!shouldReturn && (wasGrounded && !isGrounded))
+        {
+            gameManager.SpawnNewLaser();
+            Destroy(gameObject);
         }
 
         wasGrounded = isGrounded;
@@ -53,5 +65,12 @@ public class LaserGate : MonoBehaviour
         Gizmos.color = Color.green;
 
         Gizmos.DrawWireSphere(groundCheck.position, groundDistance);
+    }
+
+    // Increase the speed of laser depending on the level
+    public void SetSpeed(int difficultyLevel)
+    {
+        // (float) ensures difficulty level doesn't get rounded
+        moveSpeed = 0.5f + (float)difficultyLevel / 2.0f;
     }
 }

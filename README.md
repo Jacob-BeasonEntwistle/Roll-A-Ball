@@ -42,6 +42,18 @@ Screen Orientation: `Landscape` (Locked)
 Input Hardware Required: `Mobile Gyroscope`
 
 ## Frameworks & External Services
+### Unity Analytics
+* `coin_collected` - Logs every time a coin is collected; logs the rarity of the coin too
+
+* `difficulty_increased` - Logs every time the difficulty is increased; logs the current difficulty too
+
+* `game_ended` - Logs game stats every time the game ends; current difficulty, number of coins collected, current gamemode, and the reason the game ended (game won, game lost, quit via pause menu, restarted game)
+
+* `item_purchased` - Logs every time you purchase an item; logs the item type, how much is cost, and how many of the item the player already has
+
+* `session_time` - Logs the session time spent on each section of the game; the name of the section and the duration spent on it
+
+* `shop_opened` - Logs every time the shop is opened in the main menu; logs the players current coins
 
 ## User Manual & Controls Guide
 

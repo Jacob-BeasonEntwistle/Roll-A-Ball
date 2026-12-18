@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine.XR;
 
 public class PlayerState : MonoBehaviour
 {
@@ -37,6 +38,27 @@ public class PlayerState : MonoBehaviour
         for (int i = 0; i < currentHearts; i++)
         {
             CreateHeart();
+        }
+
+        // If the player has extra lives and one is equipped
+        if (PlayerPrefs.GetInt(PlayerPrefsManager.ExtraLives, 0) > 0 &&
+            PlayerPrefs.GetInt(PlayerPrefsManager.ExtraLifeEquippedKey, 0) == 1)
+        {
+            // Activate the extra life
+            ActivateExtraLife();
+        }
+        else
+        {
+            // Otherwise the player has not equipped a life
+            PlayerPrefsManager.SetExtraLifeEquipped(false);
+        }
+
+        // If the player equipped a magnet before the level started
+        if (PlayerPrefs.GetInt("MagnetEquipped", 0) == 1)
+        {
+            // Use up one magnet item
+            PlayerPrefsManager.ConsumeMagnet();
+            Debug.Log($"Magnet item consumed, {PlayerPrefs.GetInt("MagnetsOwned", 0)} left");
         }
 
         isInvincible = false;
@@ -171,8 +193,15 @@ public class PlayerState : MonoBehaviour
     // Activate the extra life
     public void ActivateExtraLife()
     {
-        // If player already has extra life, early exit
-        if (hasExtraLife) return;
+        // If player already has extra life, early exit and reward with 20 coins instead
+        if (hasExtraLife)
+        {
+            AddCoins(20);
+            return;
+        }
+
+        PlayerPrefsManager.ConsumeExtraLife();
+        Debug.Log($"Extra life item consumed, {PlayerPrefs.GetInt("ExtraLivesOwned", 0)} left");
 
         // Player has extra life
         hasExtraLife = true;
