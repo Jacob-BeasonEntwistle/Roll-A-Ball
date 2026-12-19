@@ -67,3 +67,9 @@ Input Hardware Required: `Mobile Gyroscope`
 <!-- What each hazard does -->
 * There are moving laser gates that deal 1 heart of damage each collision
 * When you lose a heart, you respawn and have 3s of immunity
+
+## References
+
+### Account Managing - Sign in's
+* [Unity Gaming Services tutorial series Part 2: Player login](https://youtu.be/oqi9xsJZb5A?si=xViy6NRq4wkLsOl0)
+* [Unity Gaming Services tutorial series Part 4: Google Play Games login](https://youtu.be/hsJsGuDtAD8?si=NwnfxC9KSu3c0gNX)

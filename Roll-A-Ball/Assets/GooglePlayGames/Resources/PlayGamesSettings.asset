@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: PlayGamesSettings
   m_EditorClassIdentifier: Google.Play.Games::GooglePlayGames.PlayGamesSettings
   mAppId: 1018014199663
-  mWebClientId: 
-  mNearbyServiceId: 
+  mWebClientId: 1018014199663-c0iq6rqfkt03dqkfkshdl6m4ah7luqv3.apps.googleusercontent.com
+  mNearbyServiceId: com.toastycodestudios.rollaball
