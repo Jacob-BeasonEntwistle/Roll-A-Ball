@@ -16,6 +16,8 @@ using GooglePlayGames.BasicApi;
 
 public class LoginManager : MonoBehaviour
 {
+    public Action PlayerSignedIn;
+
     // Stores server-side authentication token received from Google Play Games
     private string GooglePlayGamesToken;
 
@@ -65,36 +67,12 @@ public class LoginManager : MonoBehaviour
         }
     }
 
+    // Sign-in entry points
     public async void StartAnonymousSignIn()
     {
         await SignInAnonymouslyAsync();
         AccountUIRefresh();
     }
-
-    private async Task SignInAnonymouslyAsync()
-    {
-        try
-        {
-            await AuthenticationService.Instance.SignInAnonymouslyAsync();
-            Debug.Log("Sign in anonymously succeeded!");
-
-            // Getting the playerID
-            Debug.Log($"Player ID: {AuthenticationService.Instance.PlayerId}");
-        }
-        catch (AuthenticationException ex)
-        {
-            // Compare error code to AuthenticationErrorCodes
-            // Notify the player with the proper error message
-            Debug.LogException(ex);
-        }
-        catch (RequestFailedException ex)
-        {
-            // Compare error code to CommonErrorCodes
-            // Notify the player with the proper error message
-            Debug.LogException(ex);
-        }
-    }
-
     public async void StartUnitySignInAsync()
     {
         if (PlayerAccountService.Instance.IsSignedIn)
@@ -112,6 +90,48 @@ public class LoginManager : MonoBehaviour
             Debug.LogException(ex);
         }
     }
+#if UNITY_ANDROID
+    public void StartSignInWithGooglePlayGames()
+    {
+        // First verifies the player's authentication status with Google Play Games
+        // If it doesn't work, it tries the authentication process again
+        if (!PlayGamesPlatform.Instance.IsAuthenticated())
+        {
+            Debug.LogWarning("Not yet authenticated with Google Play Games -- attempting login again");
+            LoginGooglePlayGames();
+            return;
+        }
+
+        SignInOrLinkWithGooglePlayGames();
+    }
+#endif
+
+    // Sign-in Flows, grouped by provider (anonymous, Unity, Google Play Games)
+    private async Task SignInAnonymouslyAsync()
+    {
+        try
+        {
+            await AuthenticationService.Instance.SignInAnonymouslyAsync();
+            Debug.Log("Sign-in anonymously succeeded!");
+
+            // Getting the playerID
+            Debug.Log($"Player ID: {AuthenticationService.Instance.PlayerId}");
+
+            NotifyPlayerSignedIn();
+        }
+        catch (AuthenticationException ex)
+        {
+            // Compare error code to AuthenticationErrorCodes
+            // Notify the player with the proper error message
+            Debug.LogException(ex);
+        }
+        catch (RequestFailedException ex)
+        {
+            // Compare error code to CommonErrorCodes
+            // Notify the player with the proper error message
+            Debug.LogException(ex);
+        }
+    }
 
     private async void SignInOrLinkWithUnity()
     {
@@ -122,7 +142,10 @@ public class LoginManager : MonoBehaviour
             {
                 Debug.Log("Signing up with Unity Player Account...");
                 await AuthenticationService.Instance.SignInWithUnityAsync(PlayerAccountService.Instance.AccessToken);
+
                 Debug.Log("Successfully signed up with Unity Player Account!");
+
+                NotifyPlayerSignedIn();
                 AccountUIRefresh();
                 return;
             }
@@ -155,7 +178,10 @@ public class LoginManager : MonoBehaviour
         try
         {
             await AuthenticationService.Instance.LinkWithUnityAsync(accessToken);
+
             Debug.Log("Link is successful.");
+
+            NotifyPlayerSignedIn();
             AccountUIRefresh();
         }
         catch (AuthenticationException ex) when (ex.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
@@ -201,20 +227,6 @@ public class LoginManager : MonoBehaviour
         });
     }
 
-    public void StartSignInWithGooglePlayGames()
-    {
-        // First verifies the player's authentication status with Google Play Games
-        // If it doesn't work, it tries the authentication process again
-        if (!PlayGamesPlatform.Instance.IsAuthenticated())
-        {
-            Debug.LogWarning("Not yet authenticated with Google Play Games -- attempting login again");
-            LoginGooglePlayGames();
-            return;
-        }
-
-        SignInOrLinkWithGooglePlayGames();
-    }
-
     // Determines if its an existing player or a new player who wants to connect their Google account
     public async Task SignInOrLinkWithGooglePlayGames()
     {
@@ -244,7 +256,10 @@ public class LoginManager : MonoBehaviour
         try
         {
             await AuthenticationService.Instance.SignInWithGooglePlayGamesAsync(authCode);
+
             Debug.Log("SignIn is successful.");
+
+            NotifyPlayerSignedIn();
             AccountUIRefresh();
         }
         catch (AuthenticationException ex)
@@ -267,7 +282,10 @@ public class LoginManager : MonoBehaviour
         try
         {
             await AuthenticationService.Instance.LinkWithGooglePlayGamesAsync(authCode);
+
             Debug.Log("Link is successful.");
+
+            NotifyPlayerSignedIn();
             AccountUIRefresh();
         }
         // This error catch handles when someone tries to link to an account that's already liked to another google account
@@ -344,29 +362,7 @@ public class LoginManager : MonoBehaviour
         }
     }
 
-    private void AccountUIRefresh()
-    {
-        if (AuthenticationService.Instance.IsSignedIn)
-        {
-            SignOutBtn.SetActive(true);
-            UnityUnlink.SetActive(HasUnityID());
-
-// Prevents non-Android builds from calling this bool
-#if UNITY_ANDROID
-        GooglePlayGamesUnlink.SetActive(HasGooglePlayGamesID());
-
-#else
-        GooglePlayGamesUnlink.SetActive(false);
-#endif
-        }
-        else
-        {
-            SignOutBtn.SetActive(false);
-            UnityUnlink.SetActive(false);
-            GooglePlayGamesUnlink.SetActive(false);
-        }
-    }
-
+    // Account actions
     public void SignOut()
     {
         Debug.Log("Signing out...");
@@ -377,14 +373,12 @@ public class LoginManager : MonoBehaviour
         AccountUIRefresh();
         StartCoroutine(ShowToast("Successfully signed out."));
     }
-
     public void ClearSessionToken()
     {
         Debug.Log("Clearing session token...");
 
         AuthenticationService.Instance.ClearSessionToken();
     }
-
     public void DeleteAccount()
     {
         Debug.Log("Deleting account...");
@@ -393,6 +387,33 @@ public class LoginManager : MonoBehaviour
         StartCoroutine(ShowToast("Account successfully deleted."));
     }
 
+    // Shared helpers
+    private void NotifyPlayerSignedIn()
+    {
+        PlayerSignedIn?.Invoke();
+    }
+    private void AccountUIRefresh()
+    {
+        if (AuthenticationService.Instance.IsSignedIn)
+        {
+            SignOutBtn.SetActive(true);
+            UnityUnlink.SetActive(HasUnityID());
+
+            // Prevents non-Android builds from calling this bool
+            #if UNITY_ANDROID
+                GooglePlayGamesUnlink.SetActive(HasGooglePlayGamesID());
+
+            #else
+                GooglePlayGamesUnlink.SetActive(false);
+            #endif
+        }
+        else
+        {
+            SignOutBtn.SetActive(false);
+            UnityUnlink.SetActive(false);
+            GooglePlayGamesUnlink.SetActive(false);
+        }
+    }
     System.Collections.IEnumerator ShowToast(string toastText)
     {
         toast.text = toastText;
@@ -400,10 +421,5 @@ public class LoginManager : MonoBehaviour
         yield return new WaitForSeconds(3f);
 
         toast.text = "";
-    }
-
-    private void OnDisable()
-    {
-        
     }
 }

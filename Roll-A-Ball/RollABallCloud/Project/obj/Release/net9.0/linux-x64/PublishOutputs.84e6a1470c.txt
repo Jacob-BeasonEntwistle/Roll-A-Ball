@@ -1,0 +1,8 @@
+C:\Users\veron\AppData\Local\Temp\RollABallCloud\module-compilation\RollABallCloud.dll
+C:\Users\veron\AppData\Local\Temp\RollABallCloud\module-compilation\RollABallCloud.deps.json
+C:\Users\veron\AppData\Local\Temp\RollABallCloud\module-compilation\RollABallCloud.pdb
+C:\Users\veron\AppData\Local\Temp\RollABallCloud\module-compilation\Unity.Services.CloudCode.Apis.dll
+C:\Users\veron\AppData\Local\Temp\RollABallCloud\module-compilation\Unity.Services.CloudCode.Core.dll
+C:\Users\veron\AppData\Local\Temp\RollABallCloud\module-compilation\Microsoft.Extensions.DependencyInjection.Abstractions.dll
+C:\Users\veron\AppData\Local\Temp\RollABallCloud\module-compilation\Microsoft.Extensions.Logging.Abstractions.dll
+C:\Users\veron\AppData\Local\Temp\RollABallCloud\module-compilation\Newtonsoft.Json.dll
