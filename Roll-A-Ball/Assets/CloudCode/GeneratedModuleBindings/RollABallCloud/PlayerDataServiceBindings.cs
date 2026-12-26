@@ -38,6 +38,18 @@ namespace Unity.Services.CloudCode.GeneratedBindings
                 });
         }
 
+        public async Task<string> AddEarnedCoins(string rewardID, int coinsEarned)
+        {
+            return await k_Service.CallModuleEndpointAsync<string>(
+                "RollABallCloud",
+                "AddEarnedCoins",
+                new Dictionary<string, object>()
+                {
+                    {"rewardID", rewardID},
+                    {"coinsEarned", coinsEarned},
+                });
+        }
+
         public async Task<string> PurchaseItem(int itemID)
         {
             return await k_Service.CallModuleEndpointAsync<string>(
@@ -59,16 +71,13 @@ namespace Unity.Services.CloudCode.GeneratedBindings
                 });
         }
 
-        public async Task<string> InitialisePlayerEconomyData(int coins, int magnetsOwned, int extraLivesOwned)
+        public async Task<string> InitialisePlayerEconomyData()
         {
             return await k_Service.CallModuleEndpointAsync<string>(
                 "RollABallCloud",
                 "InitialisePlayerEconomyData",
                 new Dictionary<string, object>()
                 {
-                    {"coins", coins},
-                    {"magnetsOwned", magnetsOwned},
-                    {"extraLivesOwned", extraLivesOwned},
                 });
         }
 

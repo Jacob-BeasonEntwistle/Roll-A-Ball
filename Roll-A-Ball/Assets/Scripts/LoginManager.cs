@@ -7,6 +7,8 @@ using UnityEngine;
 using System.Threading;
 using System.Collections.Generic;
 using TMPro;
+using UnityEngine.UIElements;
+
 
 // If statement to add extra dependencies related to the current build platform
 #if UNITY_ANDROID
@@ -22,6 +24,7 @@ public class LoginManager : MonoBehaviour
     private string GooglePlayGamesToken;
 
     [SerializeField] private ToastManager toastManager;
+    [SerializeField] private MenuManager menuManager;
 
     [SerializeField] private GameObject SignOutBtn;
     [SerializeField] private GameObject UnityUnlink;
@@ -45,6 +48,14 @@ public class LoginManager : MonoBehaviour
 
         // Subscribe to the sign-in event
         PlayerAccountService.Instance.SignedIn += SignInOrLinkWithUnity;
+
+        // If the player is already signed in, refresh the accounts
+        if (AuthenticationService.Instance.IsSignedIn)
+        {
+            Debug.Log($"Already signed in. Player ID: {AuthenticationService.Instance.PlayerId}");
+            AccountUIRefresh();
+            return;
+        }
 
         // Check for a token
         if (!AuthenticationService.Instance.SessionTokenExists)
@@ -391,7 +402,13 @@ public class LoginManager : MonoBehaviour
             Debug.Log("Deleting account...");
 
             await AuthenticationService.Instance.DeleteAccountAsync();
+
+            PlayerPrefsManager.DeleteData();
+
             toastManager.ShowToast("Account successfully deleted.", ToastType.Success);
+
+            menuManager.CloseAll();
+            AccountUIRefresh();
         }
         catch (Exception ex)
         {

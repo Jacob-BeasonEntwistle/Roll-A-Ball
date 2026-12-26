@@ -12,5 +12,6 @@ namespace RollABallCloud
         public int Coins { get; set; }
         public int MagnetsOwned { get; set; }
         public int ExtraLivesOwned { get; set; }
+        public List<string> ProcessedCoinRewardIDs { get; set; } = new(); 
     }
 }

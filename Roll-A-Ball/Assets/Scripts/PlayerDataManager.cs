@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Unity.Services.CloudCode;
 using Unity.Services.CloudCode.GeneratedBindings;
 using Unity.Services.CloudCode.GeneratedBindings.RollABallCloud;
 using UnityEngine;
+using Unity.Services.Authentication;
 
 // Provides Unity-side functions for calling server-side Cloud Code functions and handling their responses.
 public class PlayerDataManager : MonoBehaviour
@@ -23,6 +25,12 @@ public class PlayerDataManager : MonoBehaviour
         Bindings = new PlayerDataServiceBindings(CloudCodeService.Instance);
 
         LoginManager.PlayerSignedIn += InitialisePlayer;
+
+        // Checks if the player is signed in and immediately initialises the data if they are
+        if (AuthenticationService.Instance.IsSignedIn)
+        {
+            InitialisePlayer();
+        }
     }
 
     private async void InitialisePlayer()
@@ -30,12 +38,12 @@ public class PlayerDataManager : MonoBehaviour
         try
         {
             // Initialise (if not already) the player's economy data
-            var result = await Bindings.InitialisePlayerEconomyData(
-                PlayerPrefs.GetInt(PlayerPrefsManager.Coins, 0),
-                PlayerPrefs.GetInt(PlayerPrefsManager.Magnets, 0),
-                PlayerPrefs.GetInt(PlayerPrefsManager.ExtraLives, 0));
+            var result = await Bindings.InitialisePlayerEconomyData();
 
             Debug.Log($"Economy initialisation: {result}");
+
+            // Call the sync pending coin rewards to get the pending coins from the PlayerPrefs and send them to the server
+            await SyncPendingCoinRewards();
 
             // Call the refresh economy function to fetch the player's economy data, and update the cached PlayerPrefs values
             await RefreshEconomy();
@@ -43,7 +51,7 @@ public class PlayerDataManager : MonoBehaviour
         catch (CloudCodeException ex)
         {
             Debug.LogException(ex);
-            toastManager.ShowToast("Couldn't load your cloud data. Check your connection and try again.", ToastType.Error);
+            toastManager.ShowToast("Cloud sync failed. Any unconfirmed coin rewards remain saved and will retry when you sign in again.", ToastType.Error);
         }
     }
 
@@ -112,6 +120,38 @@ public class PlayerDataManager : MonoBehaviour
         PlayerPrefs.Save();
 
         shopManager.RefreshShopUI(economy.Coins, economy.MagnetsOwned, economy.ExtraLivesOwned);
+    }
+    // Submits queued rewards and removes ones confirmed by the server
+    private async Task SyncPendingCoinRewards()
+    {
+        List<PlayerPrefsManager.PendingCoinReward> pendingRewards = PlayerPrefsManager.GetPendingCoinRewards();
+
+        foreach (PlayerPrefsManager.PendingCoinReward pendingCoinReward in pendingRewards)
+        {
+            string result = await Bindings.AddEarnedCoins(pendingCoinReward.rewardID, pendingCoinReward.coinsEarned);
+            
+            switch (result)
+            {
+                case ("CoinsAdded"):
+                    PlayerPrefsManager.RemovePendingCoinReward(pendingCoinReward.rewardID);
+                    break;
+                case ("AlreadyProcessed"):
+                    PlayerPrefsManager.RemovePendingCoinReward(pendingCoinReward.rewardID);
+                    break;
+                case ("BalanceLimitExceeded"):
+                    Debug.LogWarning("A reward could not be applied, your balance is at its limit.");
+                    toastManager.ShowToast("Your coin balance is full, this reward couldn’t be added.", ToastType.Warning);
+                    break;
+                case ("InvalidReward"):
+                    Debug.LogWarning("Cloud Code rejected a pending award");
+                    toastManager.ShowToast("An earned coin reward couldn’t be synced and remains saved locally.", ToastType.Warning);
+                    break;
+                default:
+                    Debug.LogWarning($"Unexpected response: {result}");
+                    toastManager.ShowToast("An earned coin reward couldn’t be synced and remains saved locally.", ToastType.Warning);
+                    break;
+            }
+        }
     }
 
     private void OnDisable()

@@ -81,6 +81,46 @@ public class PlayerDataService
         return true;
     }
 
+    [CloudCodeFunction("AddEarnedCoins")]
+    public async Task<string> AddEarnedCoins(IExecutionContext context, IGameApiClient gameApiClient, string rewardID, int coinsEarned)
+    {
+        // Rejects missing or blank IDs and rejects zero or negative coins
+        if (string.IsNullOrWhiteSpace(rewardID) || coinsEarned <= 0)
+        {
+            return "InvalidReward";
+        }
+
+        // Load the player's economy record, or returns a zero-valued record if none exists
+        PlayerEconomyData economy = await GetPlayerEconomy(context, gameApiClient);
+
+        // If the list of processed coin reward IDs is null, replace it with an empty list, if not then leave it unchanged
+        economy.ProcessedCoinRewardIDs ??= new List<string>();
+
+        // If the reward ID already exists in the list of processed coin rewards, ignore it
+        if (economy.ProcessedCoinRewardIDs.Contains(rewardID))
+        {
+            return "AlreadyProcessed";
+        }
+
+        //  Prevents the player having more than the highest possible int value
+        if (economy.Coins > int.MaxValue - coinsEarned)
+        {
+            return "BalanceLimitExceeded";
+        }
+
+        // Add the earned coins and store the new total in the coins value of the player data economy
+        economy.Coins += coinsEarned;
+
+        // Add the ID of the earned coins to the list of processed coin rewards
+        economy.ProcessedCoinRewardIDs.Add(rewardID);
+
+        // Save the updated economy record to Cloud Save
+        await SaveData(context, gameApiClient, playerEconomyKey, economy);
+
+        // Inform the client that the coins have been added
+        return "CoinsAdded";
+    }
+
     [CloudCodeFunction("PurchaseItem")]
     public async Task<string> PurchaseItem(IExecutionContext context, IGameApiClient gameApiClient, int itemID)
     {
@@ -168,17 +208,8 @@ public class PlayerDataService
     [CloudCodeFunction("InitialisePlayerEconomyData")]
     public async Task<string> InitialisePlayerEconomyData(
         IExecutionContext context,
-        IGameApiClient gameApiClient,
-        int coins,
-        int magnetsOwned,
-        int extraLivesOwned)
+        IGameApiClient gameApiClient)
     {
-        // If any values are negative, return invalid
-        if (coins < 0 || magnetsOwned < 0 || extraLivesOwned < 0)
-        {
-            return "InvalidData";
-        }
-
         // Get the result of the player economy key
         var result = await gameApiClient.CloudSaveData.GetItemsAsync(
             context,
@@ -194,13 +225,7 @@ public class PlayerDataService
         }
 
         // Create a new economy data object for the player
-        var economy = new PlayerEconomyData
-        {
-            // Copy the supplied starting values into the economy record
-            Coins = coins,
-            MagnetsOwned = magnetsOwned,
-            ExtraLivesOwned = extraLivesOwned
-        };
+        var economy = new PlayerEconomyData();
 
         // Save the economy record to Cloud Save
         await SaveData(context, gameApiClient, playerEconomyKey, economy);

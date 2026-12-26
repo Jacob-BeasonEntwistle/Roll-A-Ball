@@ -1,10 +1,28 @@
-using Unity.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System;
+using System.Collections.Generic;
 
 public class PlayerPrefsManager : MonoBehaviour
 {
+    // Stores rewards locally until they are confirmed in Cloud Save
+    private const string PendingCoinRewardsKey = "PendingCoinRewards";
+
+    // One run's reward; the ID lets the server safely recognise retries
+    [Serializable]
+    public class PendingCoinReward
+    {
+        public string rewardID;
+        public int coinsEarned;
+    }
+
+    // JsonUtility serializes lists through a wrapper object
+    [Serializable]
+    private class PendingCoinRewardsList
+    {
+        public List<PendingCoinReward> rewards = new();
+    }
+
     [Header("Coins")]
     public const string Coins = "Coins";                            // Key to store coins in PlayerPrefs
     public static int coins = 0;
@@ -58,6 +76,89 @@ public class PlayerPrefsManager : MonoBehaviour
         PlayerPrefs.Save();
 
         Debug.Log($"Total coins: {coins}");
+    }
+    // Returns the list of pending coin rewards to be sent to the server
+    public static List<PendingCoinReward> GetPendingCoinRewards()
+    {
+        // Get the JSON string of the pending coin rewards stored in PlayerPrefs
+        var result = PlayerPrefs.GetString(PendingCoinRewardsKey);
+
+        // Check that the result is not null or empty
+        if (string.IsNullOrEmpty(result))
+        {
+            return new List<PendingCoinReward>();
+        }
+
+        // Convert the saved JSON into the wrapper that contains the pending rewards
+        var pendingCoinRewardsList = JsonUtility.FromJson<PendingCoinRewardsList>(result);
+
+        // Check whether the pending coins rewards list or its list of rewards is null
+        if (pendingCoinRewardsList == null || pendingCoinRewardsList.rewards == null)
+        {
+            throw new InvalidOperationException("Pending coin reward data is invalid.");
+        }
+
+        // Return the rewards so they can be submitted to Cloud Code
+        return pendingCoinRewardsList.rewards;
+    }
+    // Persists pending coin rewards locally so they can be retried until Cloud Save confirms them
+    private static void SavePendingCoinRewards(List<PendingCoinReward> _rewards)
+    {
+        // Wrap the rewards list because JsonUtility serializes objects, not a list
+        string json = JsonUtility.ToJson(new PendingCoinRewardsList { rewards = _rewards });
+
+        // Save the serialized queue in PlayerPrefs using the key
+        PlayerPrefs.SetString(PendingCoinRewardsKey, json);
+        PlayerPrefs.Save();
+    }
+    public static void QueueCoinReward(string rewardID, int coinsEarned )
+    {
+        // Rejects missing or blank IDs and rejects zero or negative coins
+        if (string.IsNullOrWhiteSpace(rewardID) || coinsEarned <= 0)
+        {
+            throw new ArgumentException("Reward ID must be non-empty and coins earned must be greater than zero.");
+        }
+
+        // Load the current pending coin rewards
+        List<PendingCoinReward> pendingRewards = GetPendingCoinRewards();
+
+        foreach (PendingCoinReward pendingCoinReward in pendingRewards)
+        {
+            // If this reward ID is already queued, don’t add it again
+            if (pendingCoinReward.rewardID == rewardID)
+            {
+                return;
+            }
+        }
+
+        // Create a new reward using the reward ID and coins earned
+        PendingCoinReward newReward = new()
+        {
+            rewardID = rewardID,
+            coinsEarned = coinsEarned
+        };
+
+        // Add the new reward to the list of pending rewards
+        pendingRewards.Add(newReward);
+
+        // Then save the new list of pending rewards to the PlayerPrefs
+        SavePendingCoinRewards(pendingRewards);
+    }
+    public static void RemovePendingCoinReward(string rewardID)
+    {
+        if (string.IsNullOrWhiteSpace(rewardID))
+        {
+            throw new ArgumentException("Reward ID cannot be empty.", nameof(rewardID));
+        }
+
+        // Load the current pending coin rewards
+        List<PendingCoinReward> pendingRewards = GetPendingCoinRewards();
+
+        // Remove the pending coin reward where the reward's ID matches rewardID
+        pendingRewards.RemoveAll(reward => reward.rewardID == rewardID);
+
+        // Then save the new list of pending rewards to the PlayerPrefs
+        SavePendingCoinRewards(pendingRewards);
     }
 
 
@@ -182,8 +283,7 @@ public class PlayerPrefsManager : MonoBehaviour
         PlayerPrefs.DeleteKey(ExtraLives);
         PlayerPrefs.DeleteKey(MagnetEquippedKey);
         PlayerPrefs.DeleteKey(ExtraLifeEquippedKey);
+        PlayerPrefs.DeleteKey(PendingCoinRewardsKey);
         PlayerPrefs.Save();
-
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
