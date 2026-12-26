@@ -6,29 +6,30 @@ using UnityEngine.SceneManagement;
 public class PlayerPrefsManager : MonoBehaviour
 {
     [Header("Coins")]
-    public const string Coins = "Coins";
+    public const string Coins = "Coins";                            // Key to store coins in PlayerPrefs
     public static int coins = 0;
 
     [Header("Power-Ups")]
-    public const string Magnets = "MagnetsOwned";
+    public const string Magnets = "MagnetsOwned";                   // Key to store number of owned magnets in PlayerPrefs
     public static int magnetsOwned;
-    public const string MagnetEquippedKey = "MagnetEquipped";
+    public const string MagnetEquippedKey = "MagnetEquipped";       // Key to store whether a magnet is equipped in PlayerPrefs
     public static bool magnetEquipped;
 
-    public const string ExtraLives = "ExtraLivesOwned";
+    public const string ExtraLives = "ExtraLivesOwned";             // Key to store number of owned extra lives in PlayerPrefs
     public static int extraLivesOwned;
-    public const string ExtraLifeEquippedKey = "ExtraLifeEquipped";
+    public const string ExtraLifeEquippedKey = "ExtraLifeEquipped"; // Key to store whether an extra life is equipped in PlayerPrefs
     public static bool extraLifeEquipped;
 
     [Header("Settings")]
-    public const string CamFollowEnabledKey = "CamFollowEnabled";
+    public const string CamFollowEnabledKey = "CamFollowEnabled";   // Key to store whether the camera follow is enabled or not in PlayerPrefs
     public static bool camFollowEnabled;
     public static bool changeCamMode;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        // Get all values from PlayerPrefs
+        // Initialises all cached values in PlayerPrefs into their variables
+        // (PlayerDataManager updates them again later once the player economy is retrieved)
         coins = PlayerPrefs.GetInt(Coins, 0);
         Debug.Log($"Total coins: {coins}");
 

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace RollABallCloud
 {
     // Represents a player's cloud-saved coin balance and owned item counts
-    internal class PlayerEconomyData
+    public class PlayerEconomyData
     {
         public int Coins { get; set; }
         public int MagnetsOwned { get; set; }

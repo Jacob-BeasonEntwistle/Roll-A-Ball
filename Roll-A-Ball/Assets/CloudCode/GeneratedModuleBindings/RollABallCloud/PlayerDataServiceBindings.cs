@@ -49,6 +49,16 @@ namespace Unity.Services.CloudCode.GeneratedBindings
                 });
         }
 
+        public async Task<RollABallCloud.PlayerEconomyData> GetPlayerEconomy()
+        {
+            return await k_Service.CallModuleEndpointAsync<RollABallCloud.PlayerEconomyData>(
+                "RollABallCloud",
+                "GetPlayerEconomy",
+                new Dictionary<string, object>()
+                {
+                });
+        }
+
         public async Task<string> InitialisePlayerEconomyData(int coins, int magnetsOwned, int extraLivesOwned)
         {
             return await k_Service.CallModuleEndpointAsync<string>(

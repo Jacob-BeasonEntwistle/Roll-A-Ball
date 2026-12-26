@@ -21,7 +21,7 @@ public class LoginManager : MonoBehaviour
     // Stores server-side authentication token received from Google Play Games
     private string GooglePlayGamesToken;
 
-    [SerializeField] private TextMeshProUGUI toast;
+    [SerializeField] private ToastManager toastManager;
 
     [SerializeField] private GameObject SignOutBtn;
     [SerializeField] private GameObject UnityUnlink;
@@ -59,14 +59,6 @@ public class LoginManager : MonoBehaviour
         AccountUIRefresh();
     }
 
-    private void Start()
-    {
-        if (toast != null)
-        {
-            toast.text = "";
-        }
-    }
-
     // Sign-in entry points
     public async void StartAnonymousSignIn()
     {
@@ -88,6 +80,7 @@ public class LoginManager : MonoBehaviour
         catch (RequestFailedException ex)
         {
             Debug.LogException(ex);
+            toastManager.ShowToast("Couldn't sign in with Unity. Please try again.", ToastType.Error);
         }
     }
 #if UNITY_ANDROID
@@ -124,12 +117,14 @@ public class LoginManager : MonoBehaviour
             // Compare error code to AuthenticationErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
+            toastManager.ShowToast("Sign-in failed. Check your connection and try again.", ToastType.Error);
         }
         catch (RequestFailedException ex)
         {
             // Compare error code to CommonErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
+            toastManager.ShowToast("Sign-in failed. Check your connection and try again.", ToastType.Error);
         }
     }
 
@@ -166,6 +161,7 @@ public class LoginManager : MonoBehaviour
         catch (RequestFailedException ex)
         {
             Debug.Log(ex);
+            toastManager.ShowToast("Couldn't sign in with Unity. Please try again.", ToastType.Error);
         }
     }
     private bool HasUnityID()
@@ -188,18 +184,21 @@ public class LoginManager : MonoBehaviour
         {
             // Prompt the player with an error message.
             Debug.LogError("This user is already linked with another account. Log in instead.");
+            toastManager.ShowToast("This Unity account is already linked to another player.", ToastType.Warning);
         }
         catch (AuthenticationException ex)
         {
             // Compare error code to AuthenticationErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
+            toastManager.ShowToast("Couldn't link your Unity account. Please try again.", ToastType.Error);
         }
         catch (RequestFailedException ex)
         {
             // Compare error code to CommonErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
+            toastManager.ShowToast("Couldn't link your Unity account. Please try again.", ToastType.Error);
         }
     }
 
@@ -233,6 +232,7 @@ public class LoginManager : MonoBehaviour
         if (string.IsNullOrEmpty(GooglePlayGamesToken))
         {
             Debug.LogWarning("Authorisation code is null or empty!");
+            toastManager.ShowToast("Couldn't get a Google Play Games sign-in token. Please try again.", ToastType.Warning);
             return;
         }
 
@@ -267,12 +267,14 @@ public class LoginManager : MonoBehaviour
             // Compare error code to AuthenticationErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
+            toastManager.ShowToast("Couldn't sign in with Google Play Games. Please try again.", ToastType.Error);
         }
         catch (RequestFailedException ex)
         {
             // Compare error code to CommonErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
+            toastManager.ShowToast("Couldn't sign in with Google Play Games. Please try again.", ToastType.Error);
         }
     }
 
@@ -293,18 +295,21 @@ public class LoginManager : MonoBehaviour
         {
             // Prompt the player with an error message
             Debug.LogWarning("This user is already linked with another account. Log in instead.");
+            toastManager.ShowToast("This Google Play Games account is already linked to another player.", ToastType.Warning);
         }
         catch (AuthenticationException ex)
         {
             // Compare error code to AuthenticationErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
+            toastManager.ShowToast("Couldn't link your Google Play Games account. Please try again.", ToastType.Error);
         }
         catch (RequestFailedException ex)
         {
             // Compare error code to CommonErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
+            toastManager.ShowToast("Couldn't link your Google Play Games account. Please try again.", ToastType.Error);
         }
     }
 #endif
@@ -318,21 +323,21 @@ public class LoginManager : MonoBehaviour
             await AuthenticationService.Instance.UnlinkUnityAsync();
 
             AccountUIRefresh();
-            StartCoroutine(ShowToast("Unity account successfully unlinked!"));
+            toastManager.ShowToast("Unity account successfully unlinked!", ToastType.Success);
         }
         catch (AuthenticationException ex)
         {
             // Compare error code to AuthenticationErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
-            StartCoroutine(ShowToast("Couldn't unlink the account. Please try again."));
+            toastManager.ShowToast("Couldn't unlink the account. Please try again.", ToastType.Error);
         }
         catch (RequestFailedException ex)
         {
             // Compare error code to CommonErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
-            StartCoroutine(ShowToast("Couldn't unlink the account. Please try again."));
+            toastManager.ShowToast("Couldn't unlink the account. Please try again.", ToastType.Error);
         }
     }
     public async void UnlinkGooglePlayGames()
@@ -344,21 +349,21 @@ public class LoginManager : MonoBehaviour
             await AuthenticationService.Instance.UnlinkGooglePlayGamesAsync();
 
             AccountUIRefresh();
-            StartCoroutine(ShowToast("Google Play Games account successfully unlinked!"));
+            toastManager.ShowToast("Google Play Games account successfully unlinked!", ToastType.Success);
         }
         catch (AuthenticationException ex)
         {
             // Compare error code to AuthenticationErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
-            StartCoroutine(ShowToast("Couldn't unlink the account. Please try again."));
+            toastManager.ShowToast("Couldn't unlink the account. Please try again.", ToastType.Error);
         }
         catch (RequestFailedException ex)
         {
             // Compare error code to CommonErrorCodes
             // Notify the player with the proper error message
             Debug.LogException(ex);
-            StartCoroutine(ShowToast("Couldn't unlink the account. Please try again."));
+            toastManager.ShowToast("Couldn't unlink the account. Please try again.", ToastType.Error);
         }
     }
 
@@ -371,7 +376,7 @@ public class LoginManager : MonoBehaviour
         PlayerAccountService.Instance.SignOut();
 
         AccountUIRefresh();
-        StartCoroutine(ShowToast("Successfully signed out."));
+        toastManager.ShowToast("Successfully signed out.", ToastType.Success);
     }
     public void ClearSessionToken()
     {
@@ -379,12 +384,20 @@ public class LoginManager : MonoBehaviour
 
         AuthenticationService.Instance.ClearSessionToken();
     }
-    public void DeleteAccount()
+    public async void DeleteAccount()
     {
-        Debug.Log("Deleting account...");
+        try
+        {
+            Debug.Log("Deleting account...");
 
-        AuthenticationService.Instance.DeleteAccountAsync();
-        StartCoroutine(ShowToast("Account successfully deleted."));
+            await AuthenticationService.Instance.DeleteAccountAsync();
+            toastManager.ShowToast("Account successfully deleted.", ToastType.Success);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogException(ex);
+            toastManager.ShowToast("Couldn't delete your account. Please try again.", ToastType.Error);
+        }
     }
 
     // Shared helpers
@@ -413,13 +426,5 @@ public class LoginManager : MonoBehaviour
             UnityUnlink.SetActive(false);
             GooglePlayGamesUnlink.SetActive(false);
         }
-    }
-    System.Collections.IEnumerator ShowToast(string toastText)
-    {
-        toast.text = toastText;
-
-        yield return new WaitForSeconds(3f);
-
-        toast.text = "";
     }
 }

@@ -73,3 +73,13 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Cloud Code .NET build/test output
+/RollABallCloud/**/bin/
+/RollABallCloud/**/obj/
+/RollABallCloud/**/TestResults/
+
+# Keep the Cloud Code project definitions (ignored by the Unity rules above)
+!/RollABallCloud/Project/RollABallCloud.csproj
+!/RollABallCloud/TestProject/TestProject.csproj
+!/RollABallCloud/RollABallCloud.sln

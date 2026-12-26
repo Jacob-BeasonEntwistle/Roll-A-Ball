@@ -46,15 +46,6 @@ public class PlayerDataService
         }
     }
 
-    readonly IGameApiClient m_GameApiClient;
-    readonly ILogger<PlayerDataService> m_Logger;
-
-    public PlayerDataService(IGameApiClient gameApiClient, ILogger<PlayerDataService> logger)
-    {
-        m_GameApiClient = gameApiClient;
-        m_Logger = logger;
-    }
-
     [CloudCodeFunction("SayHello")]
     public string Hello(string name)
     {
@@ -153,7 +144,8 @@ public class PlayerDataService
     }
 
     // Read-only helper function that turns the saved value into a player economy data object
-    private async Task<PlayerEconomyData> GetPlayerEconomy(IExecutionContext context, IGameApiClient gameApiClient)
+    [CloudCodeFunction("GetPlayerEconomy")]
+    public async Task<PlayerEconomyData> GetPlayerEconomy(IExecutionContext context, IGameApiClient gameApiClient)
     {
         var result = await gameApiClient.CloudSaveData.GetItemsAsync(
             context,
