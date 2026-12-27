@@ -55,6 +55,23 @@ Input Hardware Required: `Mobile Gyroscope`
 
 * `shop_opened` - Logs every time the shop is opened in the main menu; logs the players current coins
 
+Key Scripts: `Roll-A-Ball\Assets\Scripts\AnalyticsManager.cs`, `Roll-A-Ball\Assets\Scripts\GameManager.cs`, `Roll-A-Ball\Assets\Scripts\ShopManager.cs`
+
+### Cloud Code & Cloud Save
+* Cloud code is the server-side logic whereas Cloud Save stores the player's data
+
+* On sign-in, the game initialises the player's cloud economy, submits pending coin rewards, then refreshes the local coin and item counts from Cloud Save
+
+* The game can use anonymous Unity Authentication, with Unity Player Accounts or Google Play Games linked to the player's account (Google Play Games is Android-specific)
+
+* At the end of a run, earned coins are queued locally in PlayerPrefs with a unique reward ID which the server uses to avoid crediting the same reward twice, then the cloud balance is updated
+
+* Purchases are also processed server-side: the server checks its product catalogue and the player's cloud balance before updating the balance and item counts
+
+* A failed cloud sync leaves rewards queued locally for a later sign-in/initialisation
+
+Key Scripts: `Roll-A-Ball\Assets\Scripts\LoginManager.cs`, `Roll-A-Ball\Assets\Scripts\PlayerDataManager.cs`, `Roll-A-Ball\Assets\Scripts\PlayerPrefsManager.cs`, `Roll-A-Ball\RollABallCloud\Project\PlayerDataService.cs`
+
 ## User Manual & Controls Guide
 
 <!-- How to tilt the device to steer -->
@@ -67,3 +84,9 @@ Input Hardware Required: `Mobile Gyroscope`
 <!-- What each hazard does -->
 * There are moving laser gates that deal 1 heart of damage each collision
 * When you lose a heart, you respawn and have 3s of immunity
+
+## References
+
+### Account Managing - Sign in's
+* [Unity Gaming Services tutorial series Part 2: Player login](https://youtu.be/oqi9xsJZb5A?si=xViy6NRq4wkLsOl0)
+* [Unity Gaming Services tutorial series Part 4: Google Play Games login](https://youtu.be/hsJsGuDtAD8?si=NwnfxC9KSu3c0gNX)

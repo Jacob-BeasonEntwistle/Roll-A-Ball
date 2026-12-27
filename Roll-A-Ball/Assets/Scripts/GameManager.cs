@@ -60,7 +60,30 @@ public class GameManager : MonoBehaviour
 
     public int currentCoins;
     public TextMeshProUGUI coinsText;
-    private bool coinsAdded;
+    private bool coinsHandled;
+
+    [SerializeField] private int difficultyLevel;
+    private bool difficultyIncreased;
+    [SerializeField] public GameObject nextDifficulty;
+    public GameObject continueSlider;
+    float continueTimer;
+
+    [SerializeField] private GameObject laserGatePrefab;
+    public GameObject[] laserSpawnPoints;
+    public GameObject[] allLasers;
+    public List<GameObject> spawnedLasers;
+
+
+    // Unity Analytics
+    private bool gameEndLogged = false;
+    private bool gameplayTimerRunning = false;
+    private bool pauseTimerRunning = false;
+
+    private float gameplayStartTime;
+    private float pauseStartTime;
+
+    private float totalGameplayTime;
+    private float totalPauseTime;
 
     [SerializeField] private int difficultyLevel;
     private bool difficultyIncreased;
@@ -124,7 +147,7 @@ public class GameManager : MonoBehaviour
 
         currentCoins = playerState.GetCoins();
         coinsText.text = "Coins: 0";
-        coinsAdded = false;
+        coinsHandled = false;
 
         currentScene = SceneManager.GetActiveScene();
 
@@ -389,17 +412,20 @@ public class GameManager : MonoBehaviour
 
     private void SaveCoins()
     {
-        if (coinsAdded) return;
+        if (coinsHandled) return;
 
-        // Send the number of coins collected this game to the PlayerPrefsManager
-        PlayerPrefsManager.CoinsToAdd(currentCoins);
-        //Debug.Log("Coins added...");
+        // Only continue if the number of coins collected is greater than 0
+        if (currentCoins <= 0)
+        {
+            coinsHandled = true;
+            return;
+        }
 
-        // Call the UpdateCoins() function within PlayerPrefsManager
-        PlayerPrefsManager.UpdateCoins();
-        //Debug.Log("PlayerPref coins updated...");
+        // NewGuid() - generates a new unique identifier
+        // ToString("N") - formats it to a 32-character hexadecimal ID without hyphens
+        PlayerPrefsManager.QueueCoinReward(System.Guid.NewGuid().ToString("N"), currentCoins);
 
-        coinsAdded = true;
+        coinsHandled = true;
     }
 
     public Gamemode GetSelectedGamemode()

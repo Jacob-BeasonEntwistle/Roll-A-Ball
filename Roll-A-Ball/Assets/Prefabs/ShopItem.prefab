@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 5062625055726433460}
   - component: {fileID: 1461105014188430861}
   m_Layer: 5
-  m_Name: Item 1
+  m_Name: ShopItem
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -152,6 +152,10 @@ MonoBehaviour:
   priceText: {fileID: 6623842459215963235}
   quantityText: {fileID: 99982761816442896}
   shopManager: {fileID: 0}
+  currentItemType: 0
+  itemIcon: {fileID: 0}
+  magnetIcon: {fileID: 2800000, guid: 473dbd59e63348440b18960754648bf4, type: 3}
+  heartIcon: {fileID: 2800000, guid: 1f7eb66fb6cff8445b3d51987812fd87, type: 3}
 --- !u!1 &2404137389732804080
 GameObject:
   m_ObjectHideFlags: 0
