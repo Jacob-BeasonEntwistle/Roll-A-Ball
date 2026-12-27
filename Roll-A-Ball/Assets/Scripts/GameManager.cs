@@ -85,6 +85,29 @@ public class GameManager : MonoBehaviour
     private float totalGameplayTime;
     private float totalPauseTime;
 
+    [SerializeField] private int difficultyLevel;
+    private bool difficultyIncreased;
+    [SerializeField] public GameObject nextDifficulty;
+    public GameObject continueSlider;
+    float continueTimer;
+
+    [SerializeField] private GameObject laserGatePrefab;
+    public GameObject[] laserSpawnPoints;
+    public GameObject[] allLasers;
+    public List<GameObject> spawnedLasers;
+
+
+    // Unity Analytics
+    private bool gameEndLogged = false;
+    private bool gameplayTimerRunning = false;
+    private bool pauseTimerRunning = false;
+
+    private float gameplayStartTime;
+    private float pauseStartTime;
+
+    private float totalGameplayTime;
+    private float totalPauseTime;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

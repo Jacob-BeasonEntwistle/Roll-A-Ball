@@ -1,3 +1,5 @@
+using Unity.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
@@ -110,6 +112,8 @@ public class PlayerPrefsManager : MonoBehaviour
         // Save the serialized queue in PlayerPrefs using the key
         PlayerPrefs.SetString(PendingCoinRewardsKey, json);
         PlayerPrefs.Save();
+
+        Debug.Log($"Magnets owned: {magnetsOwned}");
     }
     public static void QueueCoinReward(string rewardID, int coinsEarned )
     {
