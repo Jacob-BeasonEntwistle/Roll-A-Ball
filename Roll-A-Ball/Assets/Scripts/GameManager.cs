@@ -85,28 +85,7 @@ public class GameManager : MonoBehaviour
     private float totalGameplayTime;
     private float totalPauseTime;
 
-    [SerializeField] private int difficultyLevel;
-    private bool difficultyIncreased;
-    [SerializeField] public GameObject nextDifficulty;
-    public GameObject continueSlider;
-    float continueTimer;
-
-    [SerializeField] private GameObject laserGatePrefab;
-    public GameObject[] laserSpawnPoints;
-    public GameObject[] allLasers;
-    public List<GameObject> spawnedLasers;
-
-
-    // Unity Analytics
-    private bool gameEndLogged = false;
-    private bool gameplayTimerRunning = false;
-    private bool pauseTimerRunning = false;
-
-    private float gameplayStartTime;
-    private float pauseStartTime;
-
-    private float totalGameplayTime;
-    private float totalPauseTime;
+    [SerializeField] private AudioManager audioManager;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -133,6 +112,11 @@ public class GameManager : MonoBehaviour
         if (normalCam == null)
         {
             normalCam = GameObject.Find("Normal Camera");
+        }
+
+        if (audioManager == null)
+        {
+            audioManager = GameObject.Find("AudioManager").GetComponent<AudioManager>();
         }
 
         SetCameraMode();
@@ -253,6 +237,9 @@ public class GameManager : MonoBehaviour
         // Controls return to main menu once gameFinished == true
         if (gameFinished)
         {
+            // Call the stop background music function from the audio manager
+            audioManager.StopBackgroundMusic();
+
             if (hasLost)
             {
                 returnTimer += Time.deltaTime;
@@ -372,6 +359,9 @@ public class GameManager : MonoBehaviour
 
         countdownText.text = "GO!";
         yield return new WaitForSeconds(1f);
+
+        // When the game starts, also start the background music
+        audioManager.PlayBackgroundMusic();
 
         countdownText.text = "";
         playerRb.useGravity = true;

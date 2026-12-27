@@ -90,3 +90,6 @@ Key Scripts: `Roll-A-Ball\Assets\Scripts\LoginManager.cs`, `Roll-A-Ball\Assets\S
 ### Account Managing - Sign in's
 * [Unity Gaming Services tutorial series Part 2: Player login](https://youtu.be/oqi9xsJZb5A?si=xViy6NRq4wkLsOl0)
 * [Unity Gaming Services tutorial series Part 4: Google Play Games login](https://youtu.be/hsJsGuDtAD8?si=NwnfxC9KSu3c0gNX)
+
+### Audio Managing
+* [AudioSource clip](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/AudioSource-clip.html)

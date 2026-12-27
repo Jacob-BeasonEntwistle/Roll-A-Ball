@@ -95,7 +95,7 @@ public class LoginManager : MonoBehaviour
         }
     }
 #if UNITY_ANDROID
-    public void StartSignInWithGooglePlayGames()
+    public async void StartSignInWithGooglePlayGames()
     {
         // First verifies the player's authentication status with Google Play Games
         // If it doesn't work, it tries the authentication process again
@@ -106,7 +106,7 @@ public class LoginManager : MonoBehaviour
             return;
         }
 
-        SignInOrLinkWithGooglePlayGames();
+        await SignInOrLinkWithGooglePlayGames();
     }
 #endif
 
