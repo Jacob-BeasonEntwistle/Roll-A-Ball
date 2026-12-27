@@ -16,10 +16,32 @@ public class ShopItem : MonoBehaviour
 
     public ItemType currentItemType;
 
+    public RawImage itemIcon;
+    public Texture magnetIcon;
+    public Texture heartIcon;
+
+    private void Start()
+    {
+        if (itemIcon == null)
+        {
+            itemIcon = GetComponentInChildren<RawImage>();
+        }
+
+        priceText.text = $"Price: {shopManager.GetComponent<ShopManager>().shopItems[2, itemID]}";
+
+        if (currentItemType == ItemType.Magnet)
+        {
+            itemIcon.texture = magnetIcon;
+        }
+        if (currentItemType == ItemType.ExtraLife)
+        {
+            itemIcon.texture = heartIcon;
+        }
+    }
+
     // Update is called once per frame
     void Update()
     {
-        priceText.text = $"Price: {shopManager.GetComponent<ShopManager>().shopItems[2, itemID]}";
         quantityText.text = $"{shopManager.GetComponent<ShopManager>().shopItems[3, itemID]}";
     }
 }
