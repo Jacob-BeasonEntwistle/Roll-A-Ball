@@ -1,15 +1,8 @@
-using JetBrains.Annotations;
 using TMPro;
-using Unity.Services.CloudCode.GeneratedBindings;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.WSA;
-using System.Collections;
 using Unity.Services.CloudCode;
-using System;
 using UnityEngine.UI;
-using System.Linq;
-using UnityEngine.Splines.Interpolators;
 
 public class ShopManager : MonoBehaviour
 {
