@@ -10,6 +10,8 @@ public class GyroscopeInput : MonoBehaviour
 
     public bool gyroReady = false;
 
+    private bool debugShown = false;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -28,7 +30,11 @@ public class GyroscopeInput : MonoBehaviour
         }
         if (gyroReady)
         {
-            Debug.Log(Input.gyro.attitude);
+            if (!debugShown)
+            {
+                debugShown = true;
+                Debug.Log(Input.gyro.attitude);
+            }
         }
 
         // Get the current rotation of the gyroscope
